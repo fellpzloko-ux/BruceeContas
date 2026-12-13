@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101014">
+<title>BruceeContas</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101014;color:white;
+ font-family:Arial,sans-serif;padding:22px;
+}
+main{max-width:480px;margin:35px auto}
+header{text-align:center;margin-bottom:30px}
+h1{font-size:30px;margin-bottom:8px}
+header p{color:#999}
+.card{
+ background:#1b1b22;border:1px solid #34343e;
+ border-radius:18px;padding:22px;
+}
+button{
+ width:100%;padding:16px;margin:8px 0;
+ border:0;border-radius:11px;
+ background:#7655df;color:white;
+ font-size:16px;font-weight:bold;
+ cursor:pointer;
+}
+button.secondary{background:#30303a}
+button.danger{background:#8c3038}
+input{display:none}
+#gallery{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:10px;margin-top:20px;
+}
+.photo{position:relative}
+.photo img{
+ width:100%;height:170px;object-fit:cover;
+ border-radius:10px;background:#292932;
+}
+.photo button{
+ position:absolute;right:5px;top:5px;
+ width:auto;padding:7px;margin:0;
+ background:#8c3038;font-size:12px;
+}
+#status{color:#aaa;text-align:center;font-size:13px}
+footer{text-align:center;color:#777;font-size:12px;margin-top:25px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>BruceeContas</h1>
+<p>Assistente pessoal de fotos</p>
+</header>
+
+<section class="card">
+<h3>Minhas fotos</h3>
+
+<label for="camera">
+<button type="button">📷 Abrir câmera</button>
+</label>
+<input id="camera" type="file" accept="image/*" capture="user">
+
+<label for="files">
+<button type="button" class="secondary">
+🖼️ Escolher da galeria
+</button>
+</label>
+<input id="files" type="file" accept="image/*" multiple>
+
+<p id="status">Nenhuma foto selecionada.</p>
+<div id="gallery"></div>
+
+<button id="clear" class="danger">Limpar todas as fotos</button>
+</section>
+
+<footer>
+BruceeContas · Suas fotos permanecem no dispositivo.
+</footer>
+</main>
+
+<script>
+(function(){
+const camera=document.getElementById('camera');
+const files=document.getElementById('files');
+const gallery=document.getElementById('gallery');
+const status=document.getElementById('status');
+const clear=document.getElementById('clear');
+let photos=[];
+
+function addFiles(list){
+ Array.from(list).forEach(file=>{
+  if(!file.type.startsWith('image/'))return;
+  if(file.size>20*1024*1024){
+   alert('Imagem maior que 20 MB. Escolha outra.');
+   return;
+  }
+  photos.push({
+   url:URL.createObjectURL(file),
+   name:file.name
+  });
+ });
+ render();
+}
+
+function render(){
+ gallery.innerHTML='';
+ status.textContent=photos.length+
+  (photos.length===1?' foto selecionada.':' fotos selecionadas.');
+
+ photos.forEach((photo,index)=>{
+  const item=document.createElement('div');
+  item.className='photo';
+
+  const img=document.createElement('img');
+  img.src=photo.url;
+  img.alt=photo.name;
+
+  const btn=document.createElement('button');
+  btn.textContent='Remover';
+  btn.onclick=()=>{
+   URL.revokeObjectURL(photo.url);
+   photos.splice(index,1);
+   render();
+  };
+
+  item.append(img,btn);
+  gallery.appendChild(item);
+ });
+}
+
+camera.addEventListener('change',()=>{
+ addFiles(camera.files);
+ camera.value='';
+});
+
+files.addEventListener('change',()=>{
+ addFiles(files.files);
+ files.value='';
+});
+
+clear.onclick=()=>{
+ photos.forEach(p=>URL.revokeObjectURL(p.url));
+ photos=[];
+ render();
+};
+})();
+</script>
+</body>
+</html>
